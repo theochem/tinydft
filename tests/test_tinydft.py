@@ -65,6 +65,22 @@ def test_interpret_econf2():
         interpret_econf("1s1 2s-2")
 
 
+@pytest.mark.parametrize("econf", ["1p1", "3p1 1p2", "1s1 1s1"])
+def test_interpret_econf_invalid_orbital(econf):
+    with pytest.raises(ValueError):
+        interpret_econf(econf)
+
+
+@pytest.mark.parametrize("econf", ["2p1", "1s2 3d1"])
+def test_atom_empty_angmom(econf, grid_basis):
+    occups = interpret_econf(econf)
+    grid, basis = grid_basis
+    _energies, eps_orbs_u = scf_atom(3, occups, grid, basis)
+    rho = build_rho(occups, eps_orbs_u, grid, basis)
+    nelec = grid.integrate(4 * np.pi * grid.points**2 * rho)
+    assert_allclose(nelec, np.concatenate(occups).sum(), atol=1e-10, rtol=0)
+
+
 def test_klechkowski():
     assert klechkowski(1) == "1s1"
     assert klechkowski(1.5) == "1s1.5"
