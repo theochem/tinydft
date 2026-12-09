@@ -48,6 +48,8 @@ def interpret_econf(econf: str) -> list[np.ndarray]:
             )
         priqn = int(key[0])
         angqn = char2angqn(key[1])
+        if angqn >= priqn:
+            raise ValueError(f"Orbital {key[:2]} does not exist.")
         if occup > 2 * (2 * angqn + 1):
             raise ValueError(
                 "Occuptions in the electronic configuration must not exceed 2 * (2 * angqn + 1)."
@@ -59,6 +61,8 @@ def interpret_econf(econf: str) -> list[np.ndarray]:
         i = priqn - angqn - 1
         while len(occups[angqn]) < i + 1:
             occups[angqn].append(0.0)
+        if occups[angqn][i] != 0.0:
+            raise ValueError(f"Orbital {key[:2]} occurs more than once.")
         occups[angqn][i] = occup
     return [np.array(angqn_occups) for angqn_occups in occups]
 

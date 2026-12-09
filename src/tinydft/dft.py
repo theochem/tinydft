@@ -105,6 +105,10 @@ def scf_atom(
             else:
                 fock_mix = mixing * fock + (1 - mixing) * focks_old[angqn]
                 focks_old[angqn] = fock_mix
+            # No occupied orbitals for this angular momentum, e.g. p in '1s2 3d1'.
+            if len(occups[angqn]) == 0:
+                eps_orbs_u.append((np.zeros(0), np.zeros((basis.nbasis, 0))))
+                continue
             # Solve for the occupied orbitals.
             evals, evecs = eigh(fock_mix, basis.olp, subset_by_index=(0, len(occups[angqn]) - 1))
             eps_orbs_u.append((evals, evecs))
